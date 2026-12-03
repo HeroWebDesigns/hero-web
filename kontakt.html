@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt – Hero Web</title>
+<meta name="description" content="Köp din hemsida hos Hero Web. Berätta vad ni behöver, så återkommer vi med ett förslag som är skräddarsytt för er.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="page--plain">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 -1 690.84 102">
+    <path fill="currentColor" d="M0 0H17V40H57V0H74V100H57V57H17V100H0ZM89 0H151V17H106V40H146V57H106V83H151V100H89ZM162 0H179V100H162ZM162 0H200A32.25 32.25 0 0 1 200 64.5H162ZM179 17V47.5H200A15.25 15.25 0 0 0 200 17ZM191.92 56H212.08L240.08 100H219.92ZM248.08 50A51 51 0 1 0 350.08 50A51 51 0 1 0 248.08 50ZM265.08 50A34 34 0 1 1 333.08 50A34 34 0 1 1 265.08 50Z"/>
+    <path fill="currentColor" transform="translate(392.08 0)" d="M0 0L17.48 0L32.74 63.58L48 0L65.48 0L80.74 63.58L96 0L113.48 0L89.48 100L72 100L56.74 36.42L41.48 100L24 100ZM123.98 0H185.98V17H140.98V40H180.98V57H140.98V83H185.98V100H123.98ZM198.98 0H215.98V100H198.98ZM198.98 0H234.98A28.5 28.5 0 0 1 234.98 57H198.98ZM215.98 17V40H234.98A11.5 11.5 0 0 0 234.98 17ZM198.98 40H236.98A30 30 0 0 1 236.98 100H198.98ZM215.98 57V83H236.98A13 13 0 0 0 236.98 57Z"/>
+    <polygon class="logo-px" points="675.26,82 685.65,82 690.84,91 685.65,100 675.26,100 670.06,91"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<header class="nav nav--solid" data-nav>
+  <div class="container nav__inner">
+    <a class="nav__logo" href="index.html" aria-label="Hero Web, till startsidan"><svg role="img" aria-label="Hero Web" viewBox="0 -1 690.84 102"><use href="#logo"/></svg></a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="meny" data-nav-toggle><span></span><b class="sr-only">Meny</b></button>
+    <nav class="nav__menu" id="meny" aria-label="Huvudmeny">
+      <ul class="nav__links">
+        <li><a class="nav__link" href="index.html#hemsidor">Hemsidor</a></li>
+        <li><a class="nav__link" href="tjanster.html">Tjänster</a></li>
+        <li><a class="nav__link" href="kontakt.html" aria-current="page">Kontakt</a></li>
+        <li><a class="btn btn--sm btn--cta" href="kontakt.html">Köp din hemsida här</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="contact">
+  <div class="contact__aside on-dark">
+    <p class="eyebrow">Kontakt</p>
+    <h1>Köp din hemsida här<span class="px" aria-hidden="true"></span></h1>
+    <p>Berätta vad ni behöver, så återkommer vi med ett förslag som är skräddarsytt för er. Det kostar inget att fråga.</p>
+    <ul class="contact__list">
+      <li><span>E-post</span><div>[e-post]</div></li>
+      <li><span>Telefon</span><div><a href="tel:+46704943848">+46 70 494 38 48</a></div></li>
+      <li><span>Tjänster</span><div>Hemsidor, hosting, underhåll, SEO, AEO och logotyper</div></li>
+    </ul>
+  </div>
+
+  <div class="contact__form" id="formular">
+    <!-- data-endpoint: adress som tar emot förfrågan och mejlar den. data-email: mottagare när ingen endpoint är satt. -->
+    <form class="form" data-contact-form data-endpoint="" data-email="" novalidate>
+      <div class="field"><label for="namn">Namn</label><input id="namn" name="namn" autocomplete="name" required></div>
+      <div class="field"><label for="foretag">Företag</label><input id="foretag" name="foretag" autocomplete="organization"></div>
+      <div class="field"><label for="epost">E-post</label><input id="epost" name="epost" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="telefon">Telefon</label><input id="telefon" name="telefon" type="tel" autocomplete="tel"></div>
+      <fieldset class="field field--full">
+        <legend>Vad vill ni ha hjälp med?</legend>
+        <div class="chips"><label class="chip"><input type="checkbox" name="tjanst" value="Ny hemsida" checked><span>Ny hemsida</span></label><label class="chip"><input type="checkbox" name="tjanst" value="Underhåll"><span>Underhåll</span></label><label class="chip"><input type="checkbox" name="tjanst" value="SEO-optimering"><span>SEO-optimering</span></label><label class="chip"><input type="checkbox" name="tjanst" value="Logotyp"><span>Logotyp</span></label></div>
+      </fieldset>
+      <div class="field field--full"><label for="hemsida">Vilken hemsida är ni intresserade av?</label>
+        <select id="hemsida" name="hemsida">
+          <option>Gedigen</option>
+          <option>Verkstaden</option>
+          <option>Bistro</option>
+          <option>Något annat</option>
+        </select>
+      </div>
+      <div class="field field--full"><label for="meddelande">Berätta vad ni behöver</label><textarea id="meddelande" name="meddelande" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="webbplats">Lämna tomt</label><input id="webbplats" name="webbplats" tabindex="-1" autocomplete="off"></div>
+      <p class="form__status form__status--error" data-form-status role="alert" hidden></p>
+      <div class="form__foot">
+        <label class="check"><input type="checkbox" name="samtycke" required><span>Jag godkänner att Hero Web sparar mina uppgifter för att kunna svara mig.</span></label>
+        <button class="btn btn--primary" type="submit">Skicka förfrågan <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </form>
+    <div class="form__done" data-form-done tabindex="-1" hidden>
+      <p class="eyebrow">Skickat</p>
+      <h2>Tack för din förfrågan<span class="px" aria-hidden="true"></span></h2>
+      <p data-form-done-text></p>
+      <a class="btn btn--navy" href="index.html">Till startsidan</a>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div>
+      <a class="footer__logo" href="index.html" aria-label="Hero Web"><svg role="img" aria-label="Hero Web" viewBox="0 -1 690.84 102"><use href="#logo"/></svg></a>
+      <p style="margin-top:var(--space-4);max-width:22rem">Webbyrå som bygger färdiga hemsidor och skräddarsyr dem efter kundernas behov.</p>
+    </div>
+    <div><h4>Sidor</h4><ul><li><a href="index.html#hemsidor">Hemsidor</a></li><li><a href="tjanster.html">Tjänster</a></li><li><a href="kontakt.html">Kontakt</a></li></ul></div>
+    <div><h4>Tjänster</h4><ul><li><a href="tjanster.html#hosting">Hosting</a></li><li><a href="tjanster.html#underhall">Underhåll</a></li><li><a href="tjanster.html#seo">SEO och AEO</a></li><li><a href="tjanster.html#logotyper">Logotyper</a></li></ul></div>
+    <div><h4>Kontakt</h4><ul><li><a href="kontakt.html">Köp din hemsida här</a></li><li>[e-post]</li><li><a href="tel:+46704943848">+46 70 494 38 48</a></li></ul></div>
+  </div>
+  <div class="container footer__bottom">© 2026 Hero Web</div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

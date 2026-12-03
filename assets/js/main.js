@@ -1,0 +1,538 @@
+/* Hero Web – navigering, rörelse, casekarusell och kontaktformulär. Inga beroenden. */
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? 0 : ms));
+  const pad = (n) => String(n).padStart(2, "0");
+  const IMG = "assets/img/showcase/";
+
+  /* ------------------------------------------------------------------
+     Casen i karusellen. Lägg till eller byt case här.
+     Case 03 är en platshållare tills den riktiga hemsidan är byggd.
+     ------------------------------------------------------------------ */
+  const CASES = [
+    {
+      title: "Gedigen",
+      industry: "Hantverkare",
+      path: "hantverkare",
+      option: "Gedigen",
+      phone: "hantverk-mobil.jpg",
+      slides: [
+        { img: "hantverk-start.jpg", page: "startsida", kicker: "Startsida", heading: "Hantverk som håller. Priser som håller.", text: "Heron säger direkt vad kunden får: fast pris, ROT-avdrag och en knapp för att begära offert." },
+        { img: "hantverk-start-tjanster.jpg", page: "startsida", kicker: "Startsida · tjänster", heading: "Fyra yrken. Ett nummer att ringa.", text: "Tjänsterna visas som kort med bild, så att besökaren hittar rätt på några sekunder." },
+        { img: "hantverk-tjanster.jpg", page: "tjänster", kicker: "Tjänster", heading: "Tjänster för bilen, huset och hemmet.", text: "Varje tjänsteområde får egen plats, med ROT-exempel och svar på vanliga frågor." },
+        { img: "hantverk-kontakt.jpg", page: "kontakt", kicker: "Kontakt", heading: "Hör av dig. Vi svarar med ett fast pris.", text: "Offertformulär, öppettider och kontaktvägar samlade på en och samma sida." },
+      ],
+    },
+    {
+      title: "Verkstaden",
+      industry: "Bilverkstad och däckfirma",
+      path: "bilverkstad",
+      option: "Verkstaden",
+      phone: "verkstaden-mobil.jpg",
+      slides: [
+        { img: "verkstaden-start.jpg", page: "startsida", kicker: "Startsida", heading: "Verkstad och däck under samma tak.", text: "Ljus och luftig startsida med tydlig bokningsknapp, telefonnummer och öppettider direkt i heron." },
+        { img: "verkstaden-tjanster.jpg", page: "tjänster", kicker: "Tjänster", heading: "Allt bilen behöver. På ett ställe.", text: "Åtta tjänster med filter. Varje tjänst visar vad som ingår, pris och en egen bokningsknapp." },
+        { img: "verkstaden-dackhotell.jpg", page: "tjänster", kicker: "Däckhotell", heading: "Välj det paket som passar dig.", text: "Däckhotellet i tre paket som är lätta att jämföra, följt av prislista och vanliga frågor." },
+        { img: "verkstaden-om.jpg", page: "om oss", kicker: "Om oss", heading: "En verkstad där du får raka besked.", text: "Historia, nyckeltal, arbetssätt och laget, så att kunden vet vem som tar hand om bilen." },
+        { img: "verkstaden-kontakt.jpg", page: "kontakt", kicker: "Kontakt", heading: "Boka tid eller ställ en fråga.", text: "Bokningsformulär med registreringsnummer och önskad dag, bredvid telefon, adress och öppettider." },
+      ],
+    },
+    {
+      title: "Bistro",
+      industry: "Restaurang och café",
+      path: "bistro",
+      option: "Bistro",
+      phone: "bistro-mobil.svg",
+      slides: [
+        { img: "bistro-start.svg", page: "startsida", kicker: "Startsida", heading: "God mat, nära dig.", text: "Stämningsfull startsida med dagens öppettider och en tydlig knapp för att boka bord." },
+        { img: "bistro-meny.svg", page: "meny", kicker: "Meny", heading: "Menyn följer säsongen.", text: "Lunch, middag och dryck i en meny som är lätt att uppdatera själv." },
+        { img: "bistro-kontakt.svg", page: "kontakt", kicker: "Boka bord", heading: "Boka bord. Välkommen in.", text: "Bordsbokning, karta och kontaktuppgifter samlade på en sida." },
+      ],
+    },
+  ];
+
+  /* ------------------------------------------------------------------
+     Navigering
+     ------------------------------------------------------------------ */
+  const nav = $("[data-nav]");
+  if (nav) {
+    const alwaysSolid = nav.classList.contains("nav--solid");
+    const HIDE_AFTER = 120;  // px från toppen innan menyraden får åka upp
+    const DOWN = 36;         // px nedåt i sträck innan den åker upp
+    const UP = 10;           // px uppåt i sträck innan den kommer tillbaka
+    let lastY = window.scrollY;
+    let turnY = lastY;       // där scrollen senast bytte riktning
+    let direction = 0;
+
+    const onScroll = () => {
+      // Klampa värdet så att gummibandseffekten i mobilen inte räknas som scroll.
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.min(Math.max(window.scrollY, 0), Math.max(max, 0));
+      if (!alwaysSolid) nav.classList.toggle("is-solid", y > 24);
+      if (y === lastY) return;
+
+      const d = y > lastY ? 1 : -1;
+      if (d !== direction) { direction = d; turnY = lastY; }
+      lastY = y;
+
+      if (nav.classList.contains("is-open") || nav.contains(document.activeElement)) { nav.classList.remove("is-hidden"); return; }
+      if (y < HIDE_AFTER || (d < 0 && turnY - y > UP)) nav.classList.remove("is-hidden");
+      else if (d > 0 && y - turnY > DOWN) nav.classList.add("is-hidden");
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    // Den som tabbar in i menyraden ska alltid se den.
+    nav.addEventListener("focusin", () => nav.classList.remove("is-hidden"));
+
+    const toggle = $("[data-nav-toggle]", nav);
+    if (toggle) {
+      const label = $(".sr-only", toggle);
+      const behind = $$("main, footer");
+      const mobile = matchMedia("(max-width: 68rem)");
+      const setOpen = (open) => {
+        nav.classList.toggle("is-open", open);
+        if (open) nav.classList.remove("is-hidden");
+        toggle.setAttribute("aria-expanded", String(open));
+        if (label) label.textContent = open ? "Stäng menyn" : "Meny";
+        // Helskärmsmenyn: lås sidan bakom och håll fokus i menyn.
+        document.documentElement.classList.toggle("menu-open", open);
+        behind.forEach((el) => { el.inert = open; });
+      };
+      toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+      nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); } });
+      mobile.addEventListener("change", (e) => { if (!e.matches && nav.classList.contains("is-open")) setOpen(false); });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Infasning vid scroll
+     ------------------------------------------------------------------ */
+  const revealEls = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) { entry.target.classList.add("is-in"); io.unobserve(entry.target); }
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-in"));
+  }
+
+  /* ------------------------------------------------------------------
+     Parallax: lagren flyttar sig olika mycket när man scrollar
+     ------------------------------------------------------------------ */
+  const scene = $("[data-scene]");
+  const heroGrid = $(".hero__grid");
+  const parallaxEls = $$("[data-parallax]").map((el) => ({ el, factor: parseFloat(el.dataset.parallax) || 0 }));
+  let scrollDirty = true;
+
+  addEventListener("scroll", () => { scrollDirty = true; }, { passive: true });
+  addEventListener("resize", () => { scrollDirty = true; });
+
+  function updateParallax() {
+    if (reduceMotion || !scrollDirty) return;
+    scrollDirty = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    if (scene && y < vh * 1.5) {
+      scene.style.setProperty("--sy", `${(y * 0.3).toFixed(1)}px`);
+      if (heroGrid) heroGrid.style.setProperty("--sy", `${(y * 0.2).toFixed(1)}px`);
+    }
+    for (const { el, factor } of parallaxEls) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue;
+      const offset = (r.top + r.height / 2 - vh / 2) * factor;
+      el.style.setProperty("--sy", `${offset.toFixed(1)}px`);
+      el.style.setProperty("--py", `${offset.toFixed(1)}px`);
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Casekarusell
+     Förloppslinjen är en vanlig webbanimation. När den är klar byts bilden,
+     så linjen och bildbytet kan aldrig komma i otakt.
+     ------------------------------------------------------------------ */
+  const stage = $("[data-showcase]");
+  let tickShowcase = () => {};
+
+  if (stage) {
+    const SLIDE_MS = 5600;
+    const COLS = 15, ROWS = 9, STEP = 16, CELL_MS = 320; // bikakan: 15 kolumner och 9 rader täcker en skärm i 16:10
+    const el = {
+      img: $("[data-sc-img]", stage), pixels: $("[data-sc-pixels]", stage), url: $("[data-sc-url]", stage),
+      media: $(".stage__media", stage), phone: $("[data-sc-phone]", stage), phoneImg: $("[data-sc-phone-img]", stage), tilt: $("[data-sc-tilt]", stage),
+      panel: $("[data-sc-panel]", stage), caseNo: $("[data-sc-case-no]", stage), industry: $("[data-sc-industry]", stage),
+      title: $("[data-sc-title]", stage), kicker: $("[data-sc-kicker]", stage), heading: $("[data-sc-heading]", stage),
+      text: $("[data-sc-text]", stage), count: $("[data-sc-count]", stage), bars: $("[data-sc-bars]", stage),
+      cta: $("[data-sc-cta]", stage), ghost: $("[data-sc-ghost]", stage),
+      tabs: $$("[data-sc-cases] .case-tab"), prev: $("[data-sc-prev]"), next: $("[data-sc-next]"), toggle: $("[data-sc-toggle]"),
+    };
+    // c, s = det som visas. target = dit vi är på väg (så att flera snabba klick räknas rätt).
+    const state = { c: 0, s: 0, target: { c: 0, s: 0 }, busy: false, covering: false, queued: null, userPaused: reduceMotion, inView: false, coverMs: 0, pattern: 0 };
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    let timers = [];
+
+    // Hexagonridån: varannan kolumn ligger en halv hexagon längre ned, som i en bikaka
+    el.pixels.style.setProperty("--cols", COLS);
+    const cells = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = document.createElement("i");
+        cell.style.setProperty("--c", c);
+        cell.style.setProperty("--r", r);
+        cell.style.setProperty("--o", c % 2);
+        el.pixels.appendChild(cell);
+        cells.push({ cell, r, c });
+      }
+    }
+    const PATTERNS = [
+      (r, c) => r + c,                                                     // diagonal våg
+      (r, c) => Math.hypot(r - (ROWS - 1) / 2, c - (COLS - 1) / 2) * 1.6,  // från mitten
+      (r, c) => c + (r % 2) * 2,                                           // kolumner från vänster
+      (r, c) => (ROWS - 1 - r) + (COLS - 1 - c),                           // diagonal från andra hållet
+    ];
+    function setPattern(caseChanged) {
+      const fn = PATTERNS[state.pattern++ % PATTERNS.length];
+      let max = 0;
+      for (const { cell, r, c } of cells) {
+        const d = Math.round(fn(r, c) * STEP + Math.random() * 50);
+        max = Math.max(max, d);
+        cell.style.setProperty("--d", `${d}ms`);
+        const roll = Math.random();
+        cell.className = roll < (caseChanged ? 0.34 : 0.1) ? "b" : caseChanged && roll > 0.96 ? "w" : "";
+      }
+      state.coverMs = max + CELL_MS;
+    }
+
+    function preload(src) {
+      return new Promise((resolve) => {
+        const image = new Image();
+        image.onload = image.onerror = () => resolve();
+        image.src = src;
+        setTimeout(resolve, 1500);
+      });
+    }
+
+    const barEls = () => $$(".bar", el.bars);
+
+    function buildBars() {
+      const slides = CASES[state.c].slides;
+      el.bars.innerHTML = "";
+      slides.forEach((slide, i) => {
+        const bar = document.createElement("button");
+        bar.type = "button";
+        bar.className = "bar";
+        bar.setAttribute("aria-label", `Bild ${i + 1} av ${slides.length}: ${slide.kicker}`);
+        bar.appendChild(document.createElement("i"));
+        bar.addEventListener("click", () => go(state.c, i, true));
+        el.bars.appendChild(bar);
+      });
+    }
+
+    /* ---- Tidtagning och förloppslinjer ---- */
+    const shouldPlay = () => !state.userPaused && state.inView && !state.covering && !document.hidden;
+
+    function syncPlay() {
+      for (const anim of timers) {
+        if (anim.playState === "finished") continue;
+        if (shouldPlay()) { anim.play(); continue; }
+        anim.pause();
+        anim.currentTime = anim.currentTime; // gör pausen omedelbar, annars väntar den på nästa bildruta
+      }
+    }
+
+    function stopTimer() {
+      timers.forEach((anim) => anim.cancel());
+      timers = [];
+    }
+
+    // Linjerna i vila: klara bilder är fyllda, kommande är tomma.
+    function paintStatic() {
+      const n = CASES[state.c].slides.length;
+      barEls().forEach((bar, i) => {
+        bar.style.setProperty("--p", i < state.s ? 1 : 0);
+        if (i === state.s) bar.setAttribute("aria-current", "true"); else bar.removeAttribute("aria-current");
+      });
+      el.tabs.forEach((tab, i) => $(".case-tab__progress", tab).style.setProperty("--p", i === state.c ? (state.s / n).toFixed(4) : 0));
+    }
+
+    function startTimer() {
+      stopTimer();
+      paintStatic();
+      const n = CASES[state.c].slides.length;
+      const options = { duration: SLIDE_MS, easing: "linear", fill: "forwards" };
+      const line = $("i", barEls()[state.s]).animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], options);
+      const tab = $(".case-tab__progress", el.tabs[state.c]).animate(
+        [{ transform: `scaleX(${state.s / n})` }, { transform: `scaleX(${(state.s + 1) / n})` }], options);
+      line.onfinish = () => step(1, false);
+      timers = [line, tab];
+      syncPlay();
+    }
+
+    function render() {
+      const item = CASES[state.c];
+      const slide = item.slides[state.s];
+      el.img.src = IMG + slide.img;
+      el.img.alt = `${item.title}: ${slide.kicker.toLowerCase()}`;
+      el.url.textContent = `${item.path} / ${slide.page}`;
+      el.phoneImg.src = IMG + item.phone;
+      el.caseNo.textContent = pad(state.c + 1);
+      el.ghost.textContent = pad(state.c + 1);
+      el.industry.textContent = item.industry;
+      el.title.textContent = item.title;
+      el.kicker.textContent = slide.kicker;
+      el.heading.textContent = slide.heading;
+      el.text.textContent = slide.text;
+      el.count.textContent = `${pad(state.s + 1)} / ${pad(item.slides.length)}`;
+      el.cta.href = `kontakt.html?hemsida=${encodeURIComponent(item.option)}`;
+      el.tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === state.c)));
+    }
+
+    async function go(c, s, manual = false) {
+      state.target = { c, s };
+      if (state.busy) { state.queued = [c, s, manual]; return; }
+      if (c === state.c && s === state.s) { startTimer(); return; }
+      state.busy = true;
+      state.covering = true;
+      syncPlay(); // linjen står still medan ridån går för
+      const caseChanged = c !== state.c;
+      const ready = preload(IMG + CASES[c].slides[s].img);
+
+      // 1. Texten glider ut och hexagonridån växer fram
+      setPattern(caseChanged);
+      el.panel.classList.add("is-out");
+      stage.classList.toggle("is-switching", caseChanged);
+      if (caseChanged) el.phone.classList.add("is-out");
+      el.pixels.classList.add("is-cover");
+      await Promise.all([wait(state.coverMs), ready]);
+
+      // 2. Byt innehåll bakom ridån
+      stopTimer();
+      state.c = c; state.s = s;
+      if (caseChanged) buildBars();
+      el.img.style.transition = "none";
+      el.img.classList.remove("is-shown");
+      render();
+      el.panel.setAttribute("aria-live", manual ? "polite" : "off");
+      el.panel.classList.remove("is-out");
+      el.panel.classList.add("is-pre");
+      void el.panel.offsetHeight;
+      el.img.style.transition = "";
+
+      // 3. Ridån drar sig undan, bilden zoomar in på plats, texten glider upp och linjen börjar gå
+      el.panel.classList.remove("is-pre");
+      el.img.classList.add("is-shown");
+      el.pixels.classList.remove("is-cover");
+      el.phone.classList.remove("is-out");
+      stage.classList.remove("is-switching");
+      state.covering = false;
+      startTimer();
+      await wait(state.coverMs);
+
+      state.busy = false;
+      const queued = state.queued;
+      state.queued = null;
+      if (queued && (queued[0] !== state.c || queued[1] !== state.s)) go(...queued);
+    }
+
+    // Ett steg framåt eller bakåt, räknat från dit vi är på väg.
+    function step(direction, manual) {
+      let { c, s } = state.target;
+      s += direction;
+      if (s >= CASES[c].slides.length) { c = (c + 1) % CASES.length; s = 0; }
+      else if (s < 0) { c = (c + CASES.length - 1) % CASES.length; s = CASES[c].slides.length - 1; }
+      go(c, s, manual);
+    }
+
+    function setPaused(paused) {
+      state.userPaused = paused;
+      el.toggle.setAttribute("aria-label", paused ? "Starta bildspelet" : "Pausa bildspelet");
+      $("use", el.toggle).setAttribute("href", paused ? "#play" : "#pause");
+      syncPlay();
+    }
+
+    el.next.addEventListener("click", () => step(1, true));
+    el.prev.addEventListener("click", () => step(-1, true));
+    el.toggle.addEventListener("click", () => setPaused(!state.userPaused));
+    el.tabs.forEach((tab, i) => tab.addEventListener("click", () => go(i, 0, true)));
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") step(1, true);
+      if (e.key === "ArrowLeft") step(-1, true);
+    });
+    document.addEventListener("visibilitychange", syncPlay);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => { state.inView = entry.isIntersecting; syncPlay(); }, { threshold: 0.2 }).observe(el.media);
+    } else {
+      state.inView = true;
+    }
+
+    // Skärmdumpen lutar sig lite mot muspekaren
+    if (!reduceMotion && matchMedia("(pointer: fine)").matches) {
+      stage.addEventListener("pointermove", (e) => {
+        const r = stage.getBoundingClientRect();
+        tilt.tx = ((e.clientX - r.left) / r.width - 0.5) * 5;
+        tilt.ty = ((e.clientY - r.top) / r.height - 0.5) * -4;
+      });
+      stage.addEventListener("pointerleave", () => { tilt.tx = 0; tilt.ty = 0; });
+      tickShowcase = () => {
+        tilt.x += (tilt.tx - tilt.x) * 0.08;
+        tilt.y += (tilt.ty - tilt.y) * 0.08;
+        el.tilt.style.setProperty("--tx", tilt.x.toFixed(3));
+        el.tilt.style.setProperty("--ty", tilt.y.toFixed(3));
+      };
+    }
+
+    buildBars();
+    render();
+    setPaused(state.userPaused);
+    startTimer();
+    // Ladda resten av bilderna i lugn och ro
+    addEventListener("load", () => setTimeout(() => CASES.forEach((item) => { preload(IMG + item.phone); item.slides.forEach((slide) => preload(IMG + slide.img)); }), 800));
+  }
+
+  /* ------------------------------------------------------------------
+     En gemensam animationsloop för parallax och lutning
+     ------------------------------------------------------------------ */
+  function frame() {
+    updateParallax();
+    tickShowcase();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ------------------------------------------------------------------
+     Kontaktformulär
+     Mottagare ställs in på <form> i kontakt.html:
+       data-endpoint  adress som tar emot förfrågan som JSON och mejlar den (formulärtjänst eller egen server)
+       data-email     adress som används när ingen endpoint är satt: besökarens mejlprogram öppnas med allt ifyllt
+     ------------------------------------------------------------------ */
+  const form = $("[data-contact-form]");
+  if (form) {
+    const done = $("[data-form-done]");
+    const doneText = $("[data-form-done-text]");
+    const status = $("[data-form-status]");
+    const submit = $('button[type="submit"]', form);
+    const select = form.elements.hemsida;
+
+    // Förvald hemsida från karusellens knapp: kontakt.html?hemsida=...
+    const wanted = new URLSearchParams(location.search).get("hemsida");
+    if (wanted && select) {
+      const match = [...select.options].find((option) => option.value === wanted);
+      if (match) select.value = wanted;
+    }
+
+    const RULES = [
+      { name: "namn", test: (v) => v.trim().length > 1, message: "Skriv ditt namn." },
+      { name: "epost", test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), message: "Skriv en giltig e-postadress, till exempel namn@foretag.se." },
+      { name: "meddelande", test: (v) => v.trim().length > 4, message: "Berätta kort vad ni behöver hjälp med." },
+    ];
+
+    function setError(input, message) {
+      const field = input.closest(".field");
+      let error = $(".field__error", field);
+      field.classList.toggle("has-error", Boolean(message));
+      if (!message) { if (error) error.remove(); input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); return; }
+      if (!error) {
+        error = document.createElement("span");
+        error.className = "field__error";
+        error.id = `${input.id}-fel`;
+        field.appendChild(error);
+      }
+      error.textContent = message;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", error.id);
+    }
+
+    function validate() {
+      let firstInvalid = null;
+      for (const rule of RULES) {
+        const input = form.elements[rule.name];
+        const ok = rule.test(input.value);
+        setError(input, ok ? "" : rule.message);
+        if (!ok && !firstInvalid) firstInvalid = input;
+      }
+      const consent = form.elements.samtycke;
+      consent.closest(".check").classList.toggle("has-error", !consent.checked);
+      if (!consent.checked && !firstInvalid) firstInvalid = consent;
+      return firstInvalid;
+    }
+
+    RULES.forEach((rule) => form.elements[rule.name].addEventListener("input", (e) => {
+      if (e.target.closest(".field").classList.contains("has-error") && rule.test(e.target.value)) setError(e.target, "");
+    }));
+
+    function collect() {
+      const data = new FormData(form);
+      return {
+        namn: data.get("namn").trim(),
+        foretag: data.get("foretag").trim(),
+        epost: data.get("epost").trim(),
+        telefon: data.get("telefon").trim(),
+        tjanster: data.getAll("tjanst"),
+        hemsida: data.get("hemsida"),
+        meddelande: data.get("meddelande").trim(),
+      };
+    }
+
+    function asText(d) {
+      return [
+        `Namn: ${d.namn}`,
+        `Företag: ${d.foretag || "-"}`,
+        `E-post: ${d.epost}`,
+        `Telefon: ${d.telefon || "-"}`,
+        `Vill ha hjälp med: ${d.tjanster.join(", ") || "-"}`,
+        `Hemsida: ${d.hemsida}`,
+        "",
+        d.meddelande,
+      ].join("\n");
+    }
+
+    function showDone(message) {
+      form.hidden = true;
+      doneText.textContent = message;
+      done.hidden = false;
+      done.focus();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.hidden = true;
+      const invalid = validate();
+      if (invalid) { invalid.focus(); return; }
+      if (form.elements.webbplats.value) { showDone("Vi hör av oss så snart vi kan."); return; } // spamfälla
+
+      const data = collect();
+      const subject = `Förfrågan från ${data.namn}${data.foretag ? `, ${data.foretag}` : ""}`;
+      const endpoint = form.dataset.endpoint;
+      const email = form.dataset.email;
+
+      if (!endpoint) {
+        location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(asText(data))}`;
+        showDone("Ditt mejlprogram öppnas med förfrågan ifylld. Skicka mejlet, så hör vi av oss så snart vi kan.");
+        return;
+      }
+
+      submit.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ ...data, tjanster: data.tjanster.join(", "), _subject: subject, _replyto: data.epost, sammanfattning: asText(data) }),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        showDone("Vi har fått din förfrågan och hör av oss så snart vi kan.");
+      } catch (error) {
+        status.hidden = false;
+        status.textContent = "Det gick inte att skicka just nu. Försök igen om en stund, eller mejla oss direkt.";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+})();

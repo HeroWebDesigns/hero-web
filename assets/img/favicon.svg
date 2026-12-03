@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024" role="img" aria-label="Hero Webb">
+<title>Hero Webb</title>
+<rect width="512" height="512" rx="115" fill="#0E1117"/>
+<g transform="translate(96.5 113) scale(2.857)">
+<path fill="#FFFFFF" d="M0 0H24V36.5H54V0H78V100H54V60.5H24V100H0Z"/>
+<polygon points="94,79.22 106,79.22 112,89.61 106,100 94,100 88,89.61" fill="#2D5BFF"/>
+</g>
+</svg>
