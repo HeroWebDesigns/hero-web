@@ -67,10 +67,19 @@ Mottagaren ställs in på `<form>` i `kontakt.html`:
 - `data-endpoint`: adress till en formulärtjänst eller egen server som tar emot förfrågan som JSON och mejlar den vidare. Det är så formuläret skickar mejl på riktigt.
 - `data-email`: används när `data-endpoint` är tom. Då öppnas besökarens mejlprogram med förfrågan ifylld och vår adress som mottagare.
 
-Båda är tomma just nu, så formuläret skickar inget än.
+Formuläret skickar via [FormSubmit](https://formsubmit.co) till herowebcontact@gmail.com. FormSubmit kräver inget konto, men första gången formuläret används skickar tjänsten ett aktiveringsmejl till adressen. Klicka på länken i det mejlet, annars kommer inga förfrågningar fram.
+
+## Publicering
+
+Sajten ligger på GitHub Pages från grenen `main` och nås på https://heroweb.se. Filen `CNAME` talar om domänen för GitHub. Domänen är köpt hos one.com, där DNS pekar mot GitHub:
+
+| Typ | Namn | Värde |
+|---|---|---|
+| A | @ | 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (fyra poster) |
+| CNAME | www | herowebdesigns.github.io |
+
+En push till `main` publicerar ändringen inom någon minut.
 
 ## Kvar att göra innan lansering
 
-- Vår e-postadress i stället för `[e-post]` i sidfoten och på kontaktsidan. Telefonnumret är inlagt.
-- Mottagare för kontaktformuläret, se ovan.
 - Skärmbilder av Bistro-mallen i karusellen.

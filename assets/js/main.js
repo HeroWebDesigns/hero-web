@@ -525,7 +525,9 @@
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ ...data, tjanster: data.tjanster.join(", "), _subject: subject, _replyto: data.epost, sammanfattning: asText(data) }),
         });
-        if (!response.ok) throw new Error(String(response.status));
+        const result = await response.json().catch(() => ({}));
+        // Vissa formulärtjänster (t.ex. FormSubmit) svarar 200 men med success: "false" när mejlet inte skickades.
+        if (!response.ok || String(result.success) === "false") throw new Error(result.message || String(response.status));
         showDone("Vi har fått din förfrågan och hör av oss så snart vi kan.");
       } catch (error) {
         status.hidden = false;
