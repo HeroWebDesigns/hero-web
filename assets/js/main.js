@@ -534,10 +534,11 @@
       payload.append("from_name", "Hero Web, kontaktformuläret");
       payload.append("replyto", data.epost);
       payload.append("Namn", data.namn);
-      payload.append("Företag", data.foretag || "-");
+      // Fältnamnen hålls utan å, ä och ö: Web3Forms läser dem inte som UTF-8, och då blir de förvanskade i mejlet.
+      payload.append("Firma", data.foretag || "-");
       payload.append("E-post", data.epost);
       payload.append("Telefon", data.telefon || "-");
-      payload.append("Vill ha hjälp med", data.tjanster.join(", ") || "-");
+      payload.append("Intresserad av", data.tjanster.join(", ") || "-");
       payload.append("Hemsida", data.hemsida);
       payload.append("Meddelande", data.meddelande);
       payload.append("h-captcha-response", captcha.value);
@@ -549,6 +550,7 @@
         if (!response.ok || result.success !== true) throw new Error(result.message || result.body?.message || String(response.status));
         showDone("Vi har fått din förfrågan och hör av oss så snart vi kan.");
       } catch (error) {
+        console.error("Kontaktformuläret kunde inte skickas:", error.message);
         status.hidden = false;
         status.textContent = "Det gick inte att skicka just nu. Försök igen om en stund, eller mejla oss direkt.";
         if (window.hcaptcha) window.hcaptcha.reset(); // svaret från hCaptcha går bara att använda en gång
