@@ -55,8 +55,9 @@ python3 -m http.server 8000
 
 Hemsidorna i karusellen ligger i listan `CASES` överst i `assets/js/main.js`. Varje hemsida har namn, bransch, en mobilbild och ett antal bilder med rubrik och text. Bilderna är 1440 × 900 px och mobilbilden 780 × 1640 px.
 
-- **Gedigen** och **Verkstaden** visar skärmbilder av de riktiga mallarna.
-- **Bistro** visar fortfarande ritade platshållare (`bistro-*.svg`). Byt mot skärmbilder av Bistro-mallen.
+Alla tre visar skärmbilder av de riktiga mallarna. Ändras en mall tar man nya skärmbilder i samma storlek och behåller filnamnen.
+
+När man byter hemsida eller bild öppnas hexagonridån först när den nya skärmdumpen är laddad och uppackad, och mobilen visas först när dess bild finns på plats. På mindre skärmar får textpanelen höjden av den längsta texten, så att knapparna under karusellen står still när texten byts.
 
 Namnen finns på tre ställen som måste stämma överens: i `CASES` (fältet `option`), i knapparna under karusellen i `index.html` och i menyn "Vilken hemsida är ni intresserade av?" i `kontakt.html`. Knappen i karusellen länkar till `kontakt.html?hemsida=Namn` och förväljer då rätt hemsida i formuläret.
 
@@ -80,7 +81,3 @@ Sajten ligger på GitHub Pages från grenen `main` och nås på https://heroweb.
 | CNAME | www | herowebdesigns.github.io |
 
 En push till `main` publicerar ändringen inom någon minut.
-
-## Kvar att göra innan lansering
-
-- Skärmbilder av Bistro-mallen i karusellen.

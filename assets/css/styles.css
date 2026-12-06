@@ -407,6 +407,9 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
   .stage { grid-template-columns: 1fr; min-height: 0; }
   .stage__phone { right: -0.5rem; bottom: -1rem; }
   .stage__slide { min-height: 0; }
+  /* Panelen får höjden av den längsta texten (räknas ut i main.js), så att knapparna under karusellen står still */
+  .stage__panel { min-height: var(--panel-min, 0); }
+  .stage__bars { margin-top: auto; }
   .steps, .services, .cases { grid-template-columns: 1fr; }
   .service { min-height: 0; }
   .service-row { grid-template-columns: 3rem 1fr; }

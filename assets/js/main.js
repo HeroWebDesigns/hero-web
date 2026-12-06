@@ -11,7 +11,6 @@
 
   /* ------------------------------------------------------------------
      Casen i karusellen. Lägg till eller byt case här.
-     Case 03 är en platshållare tills den riktiga hemsidan är byggd.
      ------------------------------------------------------------------ */
   const CASES = [
     {
@@ -46,11 +45,13 @@
       industry: "Restaurang och café",
       path: "bistro",
       option: "Bistro",
-      phone: "bistro-mobil.svg",
+      phone: "bistro-mobil.jpg",
       slides: [
-        { img: "bistro-start.svg", page: "startsida", kicker: "Startsida", heading: "God mat, nära dig.", text: "Stämningsfull startsida med dagens öppettider och en tydlig knapp för att boka bord." },
-        { img: "bistro-meny.svg", page: "meny", kicker: "Meny", heading: "Menyn följer säsongen.", text: "Lunch, middag och dryck i en meny som är lätt att uppdatera själv." },
-        { img: "bistro-kontakt.svg", page: "kontakt", kicker: "Boka bord", heading: "Boka bord. Välkommen in.", text: "Bordsbokning, karta och kontaktuppgifter samlade på en sida." },
+        { img: "bistro-start.jpg", page: "startsida", kicker: "Startsida", heading: "God mat, levande ljus och gott om tid.", text: "Stämningsfull startsida med stora bilder, öppettider direkt i heron och en tydlig knapp för att boka bord." },
+        { img: "bistro-start-meny.jpg", page: "startsida", kicker: "Startsida · ur menyn", heading: "Det vi lagar just nu.", text: "Ett urval rätter med bild och pris lockar besökaren vidare till hela menyn." },
+        { img: "bistro-meny.jpg", page: "meny", kicker: "Meny", heading: "Mat efter säsong, lagad från grunden.", text: "Lunch, förrätter, varmrätter, dessert och dryck, med snabbval överst och märkning för vegetariskt och glutenfritt." },
+        { img: "bistro-boka.jpg", page: "boka bord", kicker: "Boka bord", heading: "Välj dag och tid, så dukar vi upp.", text: "Gästen ser lediga tider direkt, bokar på några klick och får en bekräftelse. Personalen ser dagens bokningar i en egen vy." },
+        { img: "bistro-om.jpg", page: "om oss", kicker: "Om oss", heading: "En krog som känns som hemma.", text: "Köket, lokalen och vägen hit, med karta och öppettider." },
       ],
     },
   ];
@@ -210,13 +211,44 @@
       state.coverMs = max + CELL_MS;
     }
 
+    // Laddar och packar upp bilden i förväg, så att den inte fryser animationen när den visas
     function preload(src) {
       return new Promise((resolve) => {
         const image = new Image();
-        image.onload = image.onerror = () => resolve();
+        image.decoding = "async";
         image.src = src;
+        image.decode().then(resolve, resolve);
         setTimeout(resolve, 1500);
       });
+    }
+
+    // Väntar tills en bild i sidan är laddad och uppackad, högst 3 sekunder
+    const decoded = (image) => Promise.race([image.decode().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
+
+    // Ger texten under skärmdumpen plats för den längsta bilden, så att mallknapparna under karusellen inte flyttar sig
+    function reserveSlideHeight() {
+      el.panel.style.removeProperty("--panel-min");
+      if (!matchMedia("(max-width: 68rem)").matches) return;
+      const probe = el.panel.cloneNode(true);
+      probe.removeAttribute("data-sc-panel");
+      probe.setAttribute("aria-hidden", "true");
+      probe.classList.remove("is-out", "is-pre");
+      Object.assign(probe.style, { position: "absolute", visibility: "hidden", pointerEvents: "none", left: "0", top: "0", width: `${el.panel.getBoundingClientRect().width}px` });
+      stage.appendChild(probe);
+      const set = (sel, text) => { const node = $(sel, probe); if (node) node.textContent = text; };
+      let max = 0;
+      for (const item of CASES) {
+        set("[data-sc-industry]", item.industry);
+        set("[data-sc-title]", item.title);
+        for (const slide of item.slides) {
+          set("[data-sc-kicker]", slide.kicker);
+          set("[data-sc-heading]", slide.heading);
+          set("[data-sc-text]", slide.text);
+          max = Math.max(max, probe.getBoundingClientRect().height);
+        }
+      }
+      probe.remove();
+      el.panel.style.setProperty("--panel-min", `${Math.ceil(max)}px`);
     }
 
     const barEls = () => $$(".bar", el.bars);
@@ -302,7 +334,7 @@
       state.covering = true;
       syncPlay(); // linjen står still medan ridån går för
       const caseChanged = c !== state.c;
-      const ready = preload(IMG + CASES[c].slides[s].img);
+      const ready = Promise.all([preload(IMG + CASES[c].slides[s].img), caseChanged ? preload(IMG + CASES[c].phone) : null]);
 
       // 1. Texten glider ut och hexagonridån växer fram
       setPattern(caseChanged);
@@ -322,6 +354,7 @@
       el.panel.setAttribute("aria-live", manual ? "polite" : "off");
       el.panel.classList.remove("is-out");
       el.panel.classList.add("is-pre");
+      await decoded(el.img); // ridån öppnas först när den nya skärmdumpen finns på plats
       void el.panel.offsetHeight;
       el.img.style.transition = "";
 
@@ -329,7 +362,11 @@
       el.panel.classList.remove("is-pre");
       el.img.classList.add("is-shown");
       el.pixels.classList.remove("is-cover");
-      el.phone.classList.remove("is-out");
+      if (caseChanged) {
+        // Mobilen kommer tillbaka först när dess bild är laddad, annars syns en tom ram
+        const shownCase = c;
+        el.phoneImg.decode().catch(() => {}).then(() => { if (state.c === shownCase) el.phone.classList.remove("is-out"); });
+      }
       stage.classList.remove("is-switching");
       state.covering = false;
       startTimer();
@@ -390,6 +427,10 @@
 
     buildBars();
     render();
+    reserveSlideHeight();
+    document.fonts?.ready.then(reserveSlideHeight);
+    let resizeTimer = 0;
+    addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(reserveSlideHeight, 150); });
     setPaused(state.userPaused);
     startTimer();
     // Ladda resten av bilderna i lugn och ro
