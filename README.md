@@ -19,9 +19,9 @@ Kundmallarna är de hemsidor vi visar upp och säljer. När en kund köper en he
 
 | Sida | Innehåll |
 |---|---|
-| `index.html` | Startsida: hero med animerad webbläsare och mobil, karusell med våra hemsidor (Gedigen, Verkstaden, Bistro), så går det till, tjänster och en avslutande uppmaning |
-| `tjanster.html` | Tjänsterna i detalj: hemsidor, hosting, underhåll, SEO-optimering, AEO och logotyper |
-| `kontakt.html` | "Köp din hemsida här": kontaktuppgifter och formulär där kunden väljer tjänster och vilken hemsida hen är intresserad av |
+| `index.html` (`/`) | Startsida: hero med animerad webbläsare och mobil, karusell med våra hemsidor (Gedigen, Verkstaden, Bistro), så går det till, tjänster och en avslutande uppmaning |
+| `tjanster.html` (`/tjanster`) | Tjänsterna i detalj: hemsidor, hosting, underhåll, SEO-optimering, AEO och logotyper |
+| `kontakt.html` (`/kontakt`) | "Köp din hemsida här": kontaktuppgifter och formulär där kunden väljer tjänster och vilken hemsida hen är intresserad av |
 
 ## Filer
 
@@ -38,10 +38,14 @@ Sajten är statisk HTML, CSS och JavaScript. Det finns inget byggsteg och inget 
 ## Kör lokalt
 
 ```bash
-python3 -m http.server 8000
+python3 .dev/server.py
 ```
 
 Öppna sedan http://localhost:8000.
+
+## Adresser
+
+Sajten använder rena adresser: `/`, `/kontakt` och `/tjanster`. Länkar och bildvägar skrivs från roten (`/kontakt`, `/assets/...`), aldrig med `.html`. GitHub Pages hittar `kontakt.html` när någon går till `/kontakt`, och `.dev/server.py` gör likadant lokalt. Kommer någon till en gammal `.html`-adress byter `main.js` adressfältet till den rena. Varje sida har en `<link rel="canonical">` med sin rena adress.
 
 ## Design och rörelse
 
@@ -59,7 +63,7 @@ Alla tre visar skärmbilder av de riktiga mallarna. Ändras en mall tar man nya 
 
 När man byter hemsida eller bild öppnas hexagonridån först när den nya skärmdumpen är laddad och uppackad, och mobilen visas först när dess bild finns på plats. På mindre skärmar får textpanelen höjden av den längsta texten, så att knapparna under karusellen står still när texten byts.
 
-Namnen finns på tre ställen som måste stämma överens: i `CASES` (fältet `option`), i knapparna under karusellen i `index.html` och i menyn "Vilken hemsida är ni intresserade av?" i `kontakt.html`. Knappen i karusellen länkar till `kontakt.html?hemsida=Namn` och förväljer då rätt hemsida i formuläret.
+Namnen finns på tre ställen som måste stämma överens: i `CASES` (fältet `option`), i knapparna under karusellen i `index.html` och i menyn "Vilken hemsida är ni intresserade av?" i `kontakt.html`. Knappen i karusellen länkar till `/kontakt?hemsida=Namn` och förväljer då rätt hemsida i formuläret.
 
 ## Kontaktformuläret
 

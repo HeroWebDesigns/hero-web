@@ -7,7 +7,11 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduceMotion ? 0 : ms));
   const pad = (n) => String(n).padStart(2, "0");
-  const IMG = "assets/img/showcase/";
+  const IMG = "/assets/img/showcase/";
+
+  // Rena adresser: /index.html blir /, /kontakt.html blir /kontakt. GitHub Pages serverar båda, men adressfältet ska visa den rena.
+  const clean = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  if (clean !== location.pathname) history.replaceState(null, "", clean + location.search + location.hash);
 
   /* ------------------------------------------------------------------
      Casen i karusellen. Lägg till eller byt case här.
@@ -322,7 +326,7 @@
       el.heading.textContent = slide.heading;
       el.text.textContent = slide.text;
       el.count.textContent = `${pad(state.s + 1)} / ${pad(item.slides.length)}`;
-      el.cta.href = `kontakt.html?hemsida=${encodeURIComponent(item.option)}`;
+      el.cta.href = `/kontakt?hemsida=${encodeURIComponent(item.option)}`;
       el.tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === state.c)));
     }
 
@@ -464,7 +468,7 @@
     const submit = $('button[type="submit"]', form);
     const select = form.elements.hemsida;
 
-    // Förvald hemsida från karusellens knapp: kontakt.html?hemsida=...
+    // Förvald hemsida från karusellens knapp: /kontakt?hemsida=...
     const wanted = new URLSearchParams(location.search).get("hemsida");
     if (wanted && select) {
       const match = [...select.options].find((option) => option.value === wanted);
