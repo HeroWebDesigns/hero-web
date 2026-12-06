@@ -61,7 +61,7 @@ Hemsidorna i karusellen ligger i listan `CASES` överst i `assets/js/main.js`. V
 
 Alla tre visar skärmbilder av de riktiga mallarna. Ändras en mall tar man nya skärmbilder i samma storlek och behåller filnamnen.
 
-När man byter hemsida eller bild öppnas hexagonridån först när den nya skärmdumpen är laddad och uppackad, och mobilen visas först när dess bild finns på plats. På mindre skärmar får textpanelen höjden av den längsta texten, så att knapparna under karusellen står still när texten byts.
+När man byter hemsida eller bild växer hexagoner med den nya skärmdumpen fram ovanpå den gamla, så det blir aldrig ett mörkt mellanläge. Svepet startar först när den nya skärmdumpen är laddad, och mobilen visas först när dess bild finns på plats. På mindre skärmar får textpanelen höjden av den längsta texten, så att knapparna under karusellen står still när texten byts.
 
 Namnen finns på tre ställen som måste stämma överens: i `CASES` (fältet `option`), i knapparna under karusellen i `index.html` och i menyn "Vilken hemsida är ni intresserade av?" i `kontakt.html`. Knappen i karusellen länkar till `/kontakt?hemsida=Namn` och förväljer då rätt hemsida i formuläret.
 

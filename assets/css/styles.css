@@ -258,10 +258,10 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; letter-spac
 /* Hexagonridån: en bikaka av hexagoner som växer fram i en våg, byter bild och drar sig undan.
    main.js sätter --cols på ridån och --c, --r och --o (kolumn, rad, udda kolumn) på varje hexagon. */
 .pixels { position: absolute; inset: 0; pointer-events: none; --w: calc(100cqw / ((var(--cols, 15) - 1) * 0.75)); --h: calc(var(--w) / var(--hex-ratio)); }
-.pixels i { position: absolute; left: calc(var(--c) * var(--w) * 0.75); top: calc((var(--r) + var(--o) * 0.5) * var(--h)); width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); clip-path: var(--hex-shape); background: var(--navy-950); transform: scale(0); transition: transform 0.36s var(--ease); transition-delay: var(--d, 0ms); }
-.pixels i.b { background: var(--blue); }
-.pixels i.w { background: var(--white); }
-.pixels.is-cover i { transform: scale(1.08); }
+/* Varje hexagon visar sin bit av nästa skärmdump (--next) och växer fram ovanpå den gamla. Rutorna är 4 % större än bikakan, så att inga skarvar syns. */
+.pixels i { position: absolute; --bw: calc(var(--w) * 1.04); --bh: calc(var(--h) * 1.04); left: calc(var(--c) * var(--w) * 0.75); top: calc((var(--r) + var(--o) * 0.5) * var(--h)); width: var(--bw); height: var(--bh); margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2); background-image: var(--next, none); background-repeat: no-repeat; background-size: 100cqw 100cqh; background-position: calc(var(--bw) / 2 - var(--c) * var(--w) * 0.75) calc(var(--bh) / 2 - (var(--r) + var(--o) * 0.5) * var(--h)); clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); transition: clip-path 0.52s var(--ease) var(--d, 0ms); }
+.pixels.is-wipe i { clip-path: var(--hex-shape); }
+.pixels.is-instant i { transition: none; }
 
 .stage__phone { position: absolute; right: -1.75rem; bottom: -2rem; width: 21%; transform: translate3d(calc(var(--tx, 0) * -3px), calc(var(--py, 0px) + var(--ty, 0) * 3px), 60px); transition: opacity 0.45s, translate 0.7s var(--ease); }
 .stage__phone.is-out { opacity: 0; translate: 0 2.5rem; }

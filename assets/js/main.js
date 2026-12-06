@@ -191,7 +191,7 @@
 
   if (stage) {
     const SLIDE_MS = 5600;
-    const COLS = 15, ROWS = 9, STEP = 16, CELL_MS = 320; // bikakan: 15 kolumner och 9 rader täcker en skärm i 16:10
+    const COLS = 15, ROWS = 9, STEP = 12, CELL_MS = 520, OUT_MS = 360; // bikakan: 15 kolumner och 9 rader täcker en skärm i 16:10
     const el = {
       img: $("[data-sc-img]", stage), pixels: $("[data-sc-pixels]", stage), url: $("[data-sc-url]", stage),
       media: $(".stage__media", stage), phone: $("[data-sc-phone]", stage), phoneImg: $("[data-sc-phone-img]", stage), tilt: $("[data-sc-tilt]", stage),
@@ -225,18 +225,17 @@
       (r, c) => c + (r % 2) * 2,                                           // kolumner från vänster
       (r, c) => (ROWS - 1 - r) + (COLS - 1 - c),                           // diagonal från andra hållet
     ];
-    function setPattern(caseChanged) {
+    function setPattern() {
       const fn = PATTERNS[state.pattern++ % PATTERNS.length];
       let max = 0;
       for (const { cell, r, c } of cells) {
-        const d = Math.round(fn(r, c) * STEP + Math.random() * 50);
+        const d = Math.round(fn(r, c) * STEP + Math.random() * 40);
         max = Math.max(max, d);
         cell.style.setProperty("--d", `${d}ms`);
-        const roll = Math.random();
-        cell.className = roll < (caseChanged ? 0.34 : 0.1) ? "b" : caseChanged && roll > 0.96 ? "w" : "";
       }
       state.coverMs = max + CELL_MS;
     }
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     // Laddar och packar upp bilden i förväg, så att den inte fryser animationen när den visas
     function preload(src) {
@@ -334,10 +333,10 @@
       syncPlay();
     }
 
-    function render() {
+    function render(withImage = true) {
       const item = CASES[state.c];
       const slide = item.slides[state.s];
-      el.img.src = IMG + slide.img;
+      if (withImage) el.img.src = IMG + slide.img;
       el.img.alt = `${item.title}: ${slide.kicker.toLowerCase()}`;
       el.url.textContent = `${item.path} / ${slide.page}`;
       el.phoneImg.src = IMG + item.phone;
@@ -359,36 +358,43 @@
       if (c === state.c && s === state.s) { startTimer(); return; }
       state.busy = true;
       state.covering = true;
-      syncPlay(); // linjen står still medan ridån går för
+      syncPlay(); // linjen står still under bytet
       const caseChanged = c !== state.c;
-      const ready = Promise.all([preload(IMG + CASES[c].slides[s].img), caseChanged ? preload(IMG + CASES[c].phone) : null]);
+      const next = IMG + CASES[c].slides[s].img;
+      const ready = Promise.all([preload(next), caseChanged ? preload(IMG + CASES[c].phone) : null]);
 
-      // 1. Texten glider ut och hexagonridån växer fram
-      setPattern(caseChanged);
+      // 1. Texten glider ut (och mobilen, när hemsidan byts) medan nästa bild laddas
       el.panel.classList.add("is-out");
       stage.classList.toggle("is-switching", caseChanged);
       if (caseChanged) el.phone.classList.add("is-out");
-      el.pixels.classList.add("is-cover");
-      await Promise.all([wait(state.coverMs), ready]);
+      // Hexagonerna får nästa bild redan nu, medan de fortfarande är osynliga, så att svepet inte hackar när det startar
+      setPattern();
+      await ready;
+      el.pixels.style.setProperty("--next", `url("${next}")`);
+      await Promise.all([wait(OUT_MS), nextFrame()]);
 
-      // 2. Byt innehåll bakom ridån
+      // 2. Hexagonerna växer fram med den nya skärmdumpen i sig, ovanpå den gamla.
+      //    Det blir aldrig ett mörkt mellanläge, så det blinkar inte. Texten glider upp samtidigt.
       stopTimer();
       state.c = c; state.s = s;
       if (caseChanged) buildBars();
-      el.img.style.transition = "none";
-      el.img.classList.remove("is-shown");
-      render();
+      render(false);
       el.panel.setAttribute("aria-live", manual ? "polite" : "off");
       el.panel.classList.remove("is-out");
       el.panel.classList.add("is-pre");
-      await decoded(el.img); // ridån öppnas först när den nya skärmdumpen finns på plats
       void el.panel.offsetHeight;
-      el.img.style.transition = "";
-
-      // 3. Ridån drar sig undan, bilden zoomar in på plats, texten glider upp och linjen börjar gå
       el.panel.classList.remove("is-pre");
-      el.img.classList.add("is-shown");
-      el.pixels.classList.remove("is-cover");
+      el.pixels.classList.add("is-wipe");
+      await wait(state.coverMs);
+
+      // 3. Den riktiga bilden tar över. Hexagonerna visar exakt samma sak, så de kan försvinna direkt utan att det syns.
+      el.img.src = next;
+      await decoded(el.img);
+      await nextFrame();
+      el.pixels.classList.add("is-instant");
+      el.pixels.classList.remove("is-wipe");
+      void el.pixels.offsetHeight;
+      el.pixels.classList.remove("is-instant");
       if (caseChanged) {
         // Mobilen kommer tillbaka först när dess bild är laddad, annars syns en tom ram
         const shownCase = c;
@@ -397,7 +403,6 @@
       stage.classList.remove("is-switching");
       state.covering = false;
       startTimer();
-      await wait(state.coverMs);
 
       state.busy = false;
       const queued = state.queued;
