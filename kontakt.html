@@ -55,8 +55,8 @@
   </div>
 
   <div class="contact__form" id="formular">
-    <!-- data-endpoint: adress som tar emot förfrågan och mejlar den. data-email: mottagare när ingen endpoint är satt. -->
-    <form class="form" data-contact-form data-endpoint="https://formsubmit.co/ajax/herowebcontact@gmail.com" data-email="herowebcontact@gmail.com" novalidate>
+    <!-- data-endpoint + data-access-key: Web3Forms, som mejlar förfrågan till herowebcontact@gmail.com. data-email: mottagare när ingen endpoint är satt. -->
+    <form class="form" data-contact-form data-endpoint="https://api.web3forms.com/submit" data-access-key="" data-email="herowebcontact@gmail.com" novalidate>
       <div class="field"><label for="namn">Namn</label><input id="namn" name="namn" autocomplete="name" required></div>
       <div class="field"><label for="foretag">Företag</label><input id="foretag" name="foretag" autocomplete="organization"></div>
       <div class="field"><label for="epost">E-post</label><input id="epost" name="epost" type="email" autocomplete="email" required></div>
@@ -75,6 +75,7 @@
       </div>
       <div class="field field--full"><label for="meddelande">Berätta vad ni behöver</label><textarea id="meddelande" name="meddelande" required></textarea></div>
       <div class="hp" aria-hidden="true"><label for="webbplats">Lämna tomt</label><input id="webbplats" name="webbplats" tabindex="-1" autocomplete="off"></div>
+      <div class="form__captcha"><div class="h-captcha" data-captcha="true"></div></div>
       <p class="form__status form__status--error" data-form-status role="alert" hidden></p>
       <div class="form__foot">
         <label class="check"><input type="checkbox" name="samtycke" required><span>Jag godkänner att Hero Web sparar mina uppgifter för att kunna svara mig.</span></label>
@@ -103,6 +104,7 @@
   <div class="container footer__bottom">© 2026 Hero Web</div>
 </footer>
 
+<script src="https://web3forms.com/client/script.js" async defer></script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>

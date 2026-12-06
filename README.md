@@ -64,10 +64,11 @@ Namnen finns på tre ställen som måste stämma överens: i `CASES` (fältet `o
 
 Mottagaren ställs in på `<form>` i `kontakt.html`:
 
-- `data-endpoint`: adress till en formulärtjänst eller egen server som tar emot förfrågan som JSON och mejlar den vidare. Det är så formuläret skickar mejl på riktigt.
+- `data-endpoint`: Web3Forms adress, som tar emot förfrågan och mejlar den vidare. Det är så formuläret skickar mejl på riktigt.
+- `data-access-key`: Web3Forms-nyckeln.
 - `data-email`: används när `data-endpoint` är tom. Då öppnas besökarens mejlprogram med förfrågan ifylld och vår adress som mottagare.
 
-Formuläret skickar via [FormSubmit](https://formsubmit.co) till herowebcontact@gmail.com. FormSubmit kräver inget konto, men första gången formuläret används skickar tjänsten ett aktiveringsmejl till adressen. Klicka på länken i det mejlet, annars kommer inga förfrågningar fram.
+Formuläret skickar via [Web3Forms](https://web3forms.com) till herowebcontact@gmail.com. Nyckeln står i `data-access-key` och är gjord för att ligga öppet i sidan. Web3Forms panel (app.web3forms.com) har hCaptcha påslaget under "Block Spam", så varje förfrågan måste klara captcha-rutan. Rutan ritas av `https://web3forms.com/client/script.js` längst ner i `kontakt.html`.
 
 ## Publicering
 

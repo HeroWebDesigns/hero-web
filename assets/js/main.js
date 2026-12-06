@@ -409,8 +409,11 @@
   /* ------------------------------------------------------------------
      Kontaktformulär
      Mottagare ställs in på <form> i kontakt.html:
-       data-endpoint  adress som tar emot förfrågan som JSON och mejlar den (formulärtjänst eller egen server)
-       data-email     adress som används när ingen endpoint är satt: besökarens mejlprogram öppnas med allt ifyllt
+       data-endpoint    Web3Forms (https://api.web3forms.com/submit), som mejlar förfrågan vidare
+       data-access-key  Web3Forms-nyckeln. Den är gjord för att ligga öppet i sidan.
+       data-email       adress som används när ingen endpoint är satt: besökarens mejlprogram öppnas med allt ifyllt
+     Web3Forms kräver hCaptcha (inställt i deras panel). Rutan ritas av web3forms.com/client/script.js
+     och lägger svaret i fältet h-captcha-response.
      ------------------------------------------------------------------ */
   const form = $("[data-contact-form]");
   if (form) {
@@ -518,20 +521,37 @@
         return;
       }
 
+      const captcha = form.elements["h-captcha-response"];
+      if (!captcha || !captcha.value) {
+        status.hidden = false;
+        status.textContent = "Bekräfta att du inte är en robot genom att klicka i rutan ovanför.";
+        return;
+      }
+
+      const payload = new FormData();
+      payload.append("access_key", form.dataset.accessKey);
+      payload.append("subject", subject);
+      payload.append("from_name", "Hero Web, kontaktformuläret");
+      payload.append("replyto", data.epost);
+      payload.append("Namn", data.namn);
+      payload.append("Företag", data.foretag || "-");
+      payload.append("E-post", data.epost);
+      payload.append("Telefon", data.telefon || "-");
+      payload.append("Vill ha hjälp med", data.tjanster.join(", ") || "-");
+      payload.append("Hemsida", data.hemsida);
+      payload.append("Meddelande", data.meddelande);
+      payload.append("h-captcha-response", captcha.value);
+
       submit.disabled = true;
       try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ ...data, tjanster: data.tjanster.join(", "), _subject: subject, _replyto: data.epost, sammanfattning: asText(data) }),
-        });
+        const response = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: payload });
         const result = await response.json().catch(() => ({}));
-        // Vissa formulärtjänster (t.ex. FormSubmit) svarar 200 men med success: "false" när mejlet inte skickades.
-        if (!response.ok || String(result.success) === "false") throw new Error(result.message || String(response.status));
+        if (!response.ok || result.success !== true) throw new Error(result.message || result.body?.message || String(response.status));
         showDone("Vi har fått din förfrågan och hör av oss så snart vi kan.");
       } catch (error) {
         status.hidden = false;
         status.textContent = "Det gick inte att skicka just nu. Försök igen om en stund, eller mejla oss direkt.";
+        if (window.hcaptcha) window.hcaptcha.reset(); // svaret från hCaptcha går bara att använda en gång
       } finally {
         submit.disabled = false;
       }

@@ -371,6 +371,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .check input { width: 1.125rem; height: 1.125rem; margin: 2px 0 0; accent-color: var(--navy-900); }
 .check.has-error { color: var(--danger); }
 .hp { position: absolute; left: -9999px; }
+.form__captcha { grid-column: 1 / -1; min-height: 78px; }
 .form__status { grid-column: 1 / -1; padding: var(--space-4) var(--space-5); border-radius: var(--radius-sm); font-size: 0.9375rem; }
 .form__status[hidden] { display: none; }
 .form__status--error { background: #fdecee; color: #8f1d27; }
