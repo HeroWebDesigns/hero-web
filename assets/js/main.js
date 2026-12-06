@@ -159,6 +159,29 @@
   }
 
   /* ------------------------------------------------------------------
+     Heron följer muspekaren, som karusellen: webbläsaren lutar sig mot pekaren,
+     och mobilen och brickorna glider åt andra hållet, olika mycket (--md i CSS).
+     ------------------------------------------------------------------ */
+  const heroSection = $("[data-hero]");
+  const heroMouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  let tickHero = () => {};
+  if (scene && heroSection && !reduceMotion && matchMedia("(pointer: fine)").matches) {
+    heroSection.addEventListener("pointermove", (e) => {
+      const r = heroSection.getBoundingClientRect();
+      heroMouse.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      heroMouse.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    });
+    heroSection.addEventListener("pointerleave", () => { heroMouse.tx = 0; heroMouse.ty = 0; });
+    tickHero = () => {
+      if (Math.abs(heroMouse.tx - heroMouse.x) < 0.001 && Math.abs(heroMouse.ty - heroMouse.y) < 0.001) return;
+      heroMouse.x += (heroMouse.tx - heroMouse.x) * 0.08;
+      heroMouse.y += (heroMouse.ty - heroMouse.y) * 0.08;
+      scene.style.setProperty("--mx", heroMouse.x.toFixed(3));
+      scene.style.setProperty("--my", heroMouse.y.toFixed(3));
+    };
+  }
+
+  /* ------------------------------------------------------------------
      Casekarusell
      Förloppslinjen är en vanlig webbanimation. När den är klar byts bilden,
      så linjen och bildbytet kan aldrig komma i otakt.
@@ -446,6 +469,7 @@
      ------------------------------------------------------------------ */
   function frame() {
     updateParallax();
+    tickHero();
     tickShowcase();
     requestAnimationFrame(frame);
   }
