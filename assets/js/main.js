@@ -528,24 +528,29 @@
         return;
       }
 
-      const payload = new FormData();
-      payload.append("access_key", form.dataset.accessKey);
-      payload.append("subject", subject);
-      payload.append("from_name", "Hero Web, kontaktformuläret");
-      payload.append("replyto", data.epost);
-      payload.append("Namn", data.namn);
-      // Fältnamnen hålls utan å, ä och ö: Web3Forms läser dem inte som UTF-8, och då blir de förvanskade i mejlet.
-      payload.append("Firma", data.foretag || "-");
-      payload.append("E-post", data.epost);
-      payload.append("Telefon", data.telefon || "-");
-      payload.append("Intresserad av", data.tjanster.join(", ") || "-");
-      payload.append("Hemsida", data.hemsida);
-      payload.append("Meddelande", data.meddelande);
-      payload.append("h-captcha-response", captcha.value);
+      // Skickas som JSON: då läser Web3Forms å, ä och ö som UTF-8, både i fältnamn och i ämnesraden.
+      const payload = {
+        access_key: form.dataset.accessKey,
+        subject,
+        from_name: "Hero Web, kontaktformuläret",
+        replyto: data.epost,
+        "Namn": data.namn,
+        "Företag": data.foretag || "-",
+        "E-post": data.epost,
+        "Telefon": data.telefon || "-",
+        "Vill ha hjälp med": data.tjanster.join(", ") || "-",
+        "Hemsida": data.hemsida,
+        "Meddelande": data.meddelande,
+        "h-captcha-response": captcha.value,
+      };
 
       submit.disabled = true;
       try {
-        const response = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: payload });
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true) throw new Error(result.message || result.body?.message || String(response.status));
         showDone("Vi har fått din förfrågan och hör av oss så snart vi kan.");
